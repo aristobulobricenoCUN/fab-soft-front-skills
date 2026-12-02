@@ -49,6 +49,28 @@ Guías y reglas para testing unitario con Jest en Angular 17+.
 - Manejo de efectos y errores reactivos
 - Patrón `provideHttpClient()` + `provideHttpClientTesting()`
 
+### adk-flujos-cun
+
+Patrón de desarrollo de la plantilla `adk-starter-template` (Google ADK, arquitectura por flujos) para agentes de la Fábrica.
+
+**Reglas principales:**
+
+- Sugerir siempre renombrar `agente_ejemplo` y el flujo `consulta_estudiante` por nombres del proyecto
+- Un flujo = un tipo de solicitud = una carpeta con anatomía cerrada (`flow.py`, `keys.py`, `tools.py`, `steps/`, `prompts/`)
+- Test de independencia antes de agregar código a un flujo existente; máximo 6 pasos por flujo
+- Regla de dependencias entre capas (`core`, `schemas`, `services`, `tools`, `pipeline`, `flows`)
+- Decide en Python (gates), redacta con el LLM; solo `pipeline/cierre.py` escribe en Zoho
+
+**Contenido:**
+
+- `skills/adk-flujos-cun/SKILL.md` - Reglas y flujos de trabajo
+- `skills/adk-flujos-cun/references/` - 11 guías (estructura, renombrado, flujos, pasos, capas, state, servicios, configuración, testing, anti-patrones, checklist)
+- `skills/adk-flujos-cun/scripts/auditar_proyecto.py` - Auditoría de solo lectura del proyecto
+
+```bash
+python skills/adk-flujos-cun/scripts/auditar_proyecto.py <raiz-del-proyecto-adk>
+```
+
 ---
 
 ## Uso para Agentes
