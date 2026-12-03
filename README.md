@@ -71,6 +71,26 @@ Patrón de desarrollo de la plantilla `adk-starter-template` (Google ADK, arquit
 python skills/adk-flujos-cun/scripts/auditar_proyecto.py <raiz-del-proyecto-adk>
 ```
 
+### adk-deploy-secrets-cun
+
+Ajusta el `.github/workflows/deploy.yml` de un agente ADK para que las credenciales se lean de **GitHub Secrets** (`${{ secrets.X }}`) y no de Variables (`${{ vars.X }}`), que se ven en texto plano en los logs de Actions.
+
+**Alcance cerrado:**
+
+- Solo edita `deploy.yml`; no toca código, `.env`, ni la configuración de GitHub
+- Trabaja solo con nombres de variables, nunca con valores
+- El dev abre el PR a los ambientes implantados y envía el correo al líder; el líder crea los Secrets, aprueba y despliega
+
+**Contenido:**
+
+- `skills/adk-deploy-secrets-cun/SKILL.md` - Procedimiento y alcance
+- `skills/adk-deploy-secrets-cun/references/` - Regla de clasificación, diff de ejemplo y comunicado al equipo con la plantilla del correo
+- `skills/adk-deploy-secrets-cun/scripts/clasificar_envs.py` - Clasificador de solo lectura (sale con código 1 si quedan credenciales en `vars`)
+
+```bash
+python skills/adk-deploy-secrets-cun/scripts/clasificar_envs.py <raiz-del-proyecto-adk>
+```
+
 ---
 
 ## Uso para Agentes
