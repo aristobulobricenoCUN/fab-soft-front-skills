@@ -1,6 +1,6 @@
 # Backlog
 
-Tareas en estado **CREATED** o **PLANNING**. Cada tarea usa la plantilla `templates/task-template.md`; aquí se lista un resumen y, si la tarea es extensa, se enlaza su ficha.
+Tareas en estado **CREATED** o **PLANNING**. Cada tarea tiene su ficha en `items/<TASK-ID>.md`, creada a partir de la plantilla `templates/task-template.md`; aquí solo se lista un resumen con enlace a la ficha.
 
 Siguiente ID disponible: `TASK-0001`
 

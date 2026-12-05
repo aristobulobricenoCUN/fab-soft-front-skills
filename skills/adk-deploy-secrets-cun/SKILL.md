@@ -79,22 +79,44 @@ Modelo del cambio: `references/ejemplo-diff.md`.
 3. Ningun paso hace `echo`/`print` del valor de una clave SECRET.
 4. `git diff --stat` muestra **solo** `.github/workflows/deploy.yml`.
 
-### 5. PR
-- Rama: `fix/env-secrets` desde la rama del ambiente mas bajo implantado
-  (normalmente `develop`).
-- PR **solo** hacia las ramas de los ambientes implantados. Si prod no esta
-  implantado, no abras nada hacia `main`.
+### 5. Ramas y PR por ambiente (gitflow)
+Antes de crear la rama, revisa si `develop` y `main` estan desfasadas:
+
+```bash
+git fetch origin
+git log --oneline origin/main..origin/develop
+git log --oneline origin/develop..origin/main
+```
+
+- **Sin desfase** (ambos comandos vacios, o el dev confirma que lo de
+  `develop` puede ir a prod): una rama `fix/env-secrets` desde `develop` → PR a
+  `develop`. La promocion a `main` sigue el gitflow normal despues de probar dev.
+- **Con desfase**: dos ramas, cada una con el mismo ajuste del paso 3 aplicado
+  sobre su propia base (el `deploy.yml` puede diferir entre ramas: vuelve a
+  correr el clasificador en cada una):
+  - `fix/env-secrets-develop` desde `origin/develop` → PR a `develop`
+  - `fix/env-secrets-main` desde `origin/main` → PR a `main`
+- Solo ramas de ambientes **implantados**: si prod no esta implantado, nada
+  hacia `main`.
 - Titulo: `fix(ci): leer credenciales del deploy desde GitHub Secrets`.
-- Descripcion: lista de claves movidas (solo nombres) y la nota
+- Descripcion: claves movidas (solo nombres) y la nota
   "Requiere que el lider cree los Secrets antes del merge".
 - **No** hagas merge: el deploy fallaria con "Variable obligatoria vacia" hasta
   que el lider cree los Secrets.
 
-### 6. Correo al lider
-Redacta el borrador con la plantilla de `references/comunicado-equipo.md`
-(seccion "Plantilla del correo"): repositorio, enlace al PR, ambientes
-implantados y la tabla de claves movidas por ambiente. **Sin valores.** El dev lo
-envia; tu no envias correos.
+### 6. Archivo `.txt` para el correo al lider
+Genera `secrets-<nombre-del-repo>.txt` **fuera del repositorio** (ej. en el
+escritorio del dev o una carpeta temporal; nunca dentro del repo ni en un
+commit) con la plantilla de `references/comunicado-equipo.md` (seccion
+"Plantilla del .txt adjunto"):
+- enlaces a los PR por ambiente;
+- **solo** las variables que pasaron a Secret, separadas por `[develop]` y
+  `[main]` (las que en el `deploy.yml` de cada rama ahora dicen `secrets.` y
+  antes decian `vars.`; no incluyas las que ya eran secrets, como `GCP_SA_KEY`);
+- **sin valores**.
+
+Recuerda al dev que envie el correo con asunto `[ADK secrets] <repo>`, los
+enlaces a los PR y el `.txt` adjunto. Tu no envias correos.
 
 ## Referencias
 
