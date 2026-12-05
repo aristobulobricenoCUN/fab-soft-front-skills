@@ -1,0 +1,46 @@
+# Registro del equipo de agentes de {{PROJECT_NAME}}.
+# Única fuente de verdad sobre qué agentes existen, qué hace cada uno y si está libre.
+# Lo lee y lo escribe solo el Coordinator (regla 18). Ver TEAM.md (campos y uso),
+# WORKFLOW.md («Asignación y despacho») y herdr/README.md (cómo se lanzan).
+# Nunca escribas secretos en este archivo.
+#
+# PENDIENTE DE DEFINIR: registrar los agentes del proyecto (los define el dev).
+version: 2
+proyecto: {{PROJECT_NAME}}
+actualizado: {{FECHA}}
+
+reglas:
+  max_tareas_por_agente: 1   # RULES.md, regla 11
+  max_agentes_por_tarea: 1   # RULES.md, regla 12
+  skills_obligatorias: [spec-driven-dev, memoria]   # RULES.md, reglas 16 y 17
+
+agentes: []
+# Ejemplo de entrada (copia el bloque bajo «agentes:», quita los «#» y quita «[]»):
+#
+#  - alias: coordinator-hermes        # = nombre en Herdr (hc --name): a-z 0-9 - _, máx. 32
+#    herramienta: hermes              # columna AGENT de `hc ls`
+#    modelo: <modelo que usa>         # lo define el dev
+#    plantilla_hc: null               # el Coordinator lo abre el dev, no se lanza con plantilla
+#    direccion_herdr: t1t             # dirección actual en `hc ls` (informativa; cambia al reabrir)
+#    roles: [coordinator]             # coordinator | planner | developer | qa | <rol nuevo de ROLES.md>
+#    capacidades:                     # qué sabe hacer en ESTE proyecto, concreto y verificable
+#      - descomponer specs en tareas
+#    restricciones: []                # qué no debe hacer aunque su rol lo permita
+#    skills: [spec-driven-dev, memoria]
+#    estado: LIBRE                    # LIBRE | OCUPADO | NO_DISPONIBLE
+#    tarea_actual: null               # TASK-XXXX mientras está OCUPADO
+#
+#  - alias: dev-opencode-1
+#    herramienta: opencode
+#    modelo: MiniMax
+#    plantilla_hc: developer          # plantilla de Herdr (ver herdr/templates/) o CLI
+#    direccion_herdr: t1r
+#    roles: [developer]
+#    capacidades:
+#      - backend Python con Google ADK
+#      - pruebas con pytest
+#    restricciones:
+#      - no modifica .github/workflows
+#    skills: [spec-driven-dev, memoria]
+#    estado: LIBRE
+#    tarea_actual: null

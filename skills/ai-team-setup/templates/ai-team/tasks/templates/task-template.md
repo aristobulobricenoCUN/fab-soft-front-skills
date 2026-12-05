@@ -7,8 +7,12 @@
 | **Estado** | CREATED |
 | **Prioridad** | Alta / Media / Baja |
 | **Rol actual** | Coordinator / Planner / Developer / QA |
-| **Agente asignado** | |
+| **Capacidades requeridas** | las que debe tener el agente (se comparan con `capacidades` de `team.yaml`) |
+| **Agente asignado** | alias de `team.yaml` que trabaja ahora en la tarea (solo uno) |
+| **Sesión Herdr** | ID de `hc ls` de ese agente |
 | **Plan** | `plans/<TASK-ID>-plan.md` (cuando exista) |
+| **Spec** | `specs/<feature>/` si se aplica SDD (regla 16) / No aplica |
+| **Origen SDD** | `T00x` de `specs/<feature>/tasks.md` · Tarea de feature: TASK-XXXX / — |
 | **Aprobado por** | (al pasar a APPROVED) |
 | **Fecha de aprobación** | |
 | **Dependencias** | Ninguna / TASK-XXXX |

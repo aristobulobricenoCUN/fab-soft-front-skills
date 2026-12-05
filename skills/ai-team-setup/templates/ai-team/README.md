@@ -10,21 +10,19 @@ No contiene código de la aplicación ni configuración ejecutable. Es documenta
 
 ## Equipo
 
-| Rol | Agente | Documento |
-|---|---|---|
-| Coordinator | Hermes Agent | [ROLES.md](ROLES.md#coordinator) |
-| Planner | Claude Code | [ROLES.md](ROLES.md#planner) |
-| Developer | OpenCode + MiniMax | [ROLES.md](ROLES.md#developer) |
-| QA | Claude Code | [ROLES.md](ROLES.md#qa) |
+El equipo puede tener tantos agentes como haga falta. Quién lo forma (alias, herramienta, modelo, sesión de Herdr), qué hace cada uno y si está libre se registra en [team.yaml](team.yaml); cómo leerlo y mantenerlo, en [TEAM.md](TEAM.md). Las funciones de cada rol (Coordinator, Planner, Developer, QA y los que se añadan) están en [ROLES.md](ROLES.md).
+
+Una tarea por agente y un agente por tarea, a la vez: el Coordinator reparte el trabajo según «Asignación y despacho» de [WORKFLOW.md](WORKFLOW.md).
 
 ## Cómo se usa
 
 1. Toda solicitud se convierte en una tarea con ID único: una ficha en `tasks/items/<TASK-ID>.md` (a partir de [tasks/templates/task-template.md](tasks/templates/task-template.md)) y su fila en [tasks/backlog.md](tasks/backlog.md).
 2. La tarea recorre los estados definidos en [WORKFLOW.md](WORKFLOW.md).
 3. El trabajo en curso se refleja en [tasks/current.md](tasks/current.md); al cerrarse pasa a [tasks/completed.md](tasks/completed.md).
-4. Cada agente deja su plan en `plans/` y su reporte en `reports/<rol>/`.
-5. Las comunicaciones que generan acuerdos se registran en `messages/`; las decisiones, en [decisions/decisions.md](decisions/decisions.md).
-6. Todos cumplen [RULES.md](RULES.md).
+4. El Planner especifica con la skill `spec-driven-dev` en `specs/<feature>/` (resumen en `plans/`); cada agente deja su reporte en `reports/<rol>/` y avisa al Coordinator por Herdr (`herdr/README.md`).
+5. Lo aprendido se consolida en `memory/` y todos lo leen antes de cada tarea.
+6. Las comunicaciones que generan acuerdos se registran en `messages/`; las decisiones, en [decisions/decisions.md](decisions/decisions.md).
+7. Todos cumplen [RULES.md](RULES.md).
 
 ## Contenido
 
@@ -33,6 +31,10 @@ No contiene código de la aplicación ni configuración ejecutable. Es documenta
 | `README.md` | Este documento: propósito y uso. |
 | `WORKFLOW.md` | Ciclo de estados de una tarea, responsables, entradas, salidas y condiciones de avance. |
 | `ROLES.md` | Responsabilidades y límites de cada rol. |
+| `team.yaml` | Registro del equipo: agentes, roles, capacidades, sesión y estado. Fuente de verdad para asignar. |
+| `TEAM.md` | Cómo leer y mantener `team.yaml`. |
+| `herdr/` | Protocolo para ejecutar y hablar con los agentes en Herdr (`hc`), mensaje de asignación y plantillas de Herdr de ejemplo por rol. |
+| `memory/` | Memoria compartida del proyecto: lecciones aprendidas (la consolida el Coordinator). |
 | `ARCHITECTURE.md` | Cómo se organizan y comunican los agentes. |
 | `RULES.md` | Reglas obligatorias para todos los agentes. |
 | `tasks/` | Backlog, tareas en curso, completadas, fichas de tarea (`items/`) y plantilla de tarea. |
@@ -44,11 +46,11 @@ No contiene código de la aplicación ni configuración ejecutable. Es documenta
 
 ## Incorporar un agente nuevo
 
-1. Agregar el rol (o la asignación del agente a un rol existente) en `ROLES.md`: responsabilidades, permisos y límites.
-2. Indicar en `ARCHITECTURE.md` cómo se comunica (directo o mediado por el Coordinator).
+1. Añadir su entrada en `team.yaml` (alias, herramienta, modelo, sesión, roles, capacidades, restricciones), con `estado: LIBRE`. Lo define el dev; ver `TEAM.md`.
+2. Si cubre un rol que no existe, crearlo antes en `ROLES.md` («Agregar roles») y, si produce reportes, crear `reports/<rol>/README.md` con su formato.
 3. Registrar la incorporación en `decisions/decisions.md`.
-4. Si produce reportes, crear `reports/<rol>/README.md` con su formato.
-5. Antes de trabajar, el agente nuevo lee, en este orden: `README.md`, `RULES.md`, `ROLES.md`, `WORKFLOW.md` y `context/`.
+4. Si el Coordinator lo va a lanzar, crear su plantilla de Herdr (ver `herdr/templates/`) y anotarla en `plantilla_hc`.
+5. Antes de trabajar, el agente nuevo lee, en este orden: `README.md`, `RULES.md`, `ROLES.md`, `TEAM.md`, `WORKFLOW.md`, `memory/` y `context/`.
 
 ## Mantenimiento
 

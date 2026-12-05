@@ -29,6 +29,7 @@ TEMPLATES = Path(__file__).resolve().parent.parent / "templates" / "ai-team"
 TARGET_DIR = ".ai-team"
 PENDING_MARK = "PENDIENTE DE DEFINIR"
 VERIFY_MARK = "POR VERIFICAR"
+DOC_SUFFIXES = {".md", ".yaml", ".yml"}  # archivos en los que se buscan las marcas
 
 # Archivos cuya presencia indica la raíz de un proyecto.
 ROOT_MARKERS = [
@@ -206,18 +207,18 @@ def main() -> int:
                     continue
             created.append(rel)
 
-    # Contenido final de cada .md de .ai-team/: lo que ya existe en disco y, en
+    # Contenido final de cada documento (.md/.yaml) de .ai-team/: lo que ya existe en disco y, en
     # simulación, lo que se crearía (para anticipar los pendientes).
     docs: dict[str, str] = {}
     if target.is_dir() and not target_redirected:
-        for f in target.rglob("*.md"):
+        for f in (f for f in target.rglob("*") if f.suffix in DOC_SUFFIXES and f.is_file()):
             try:
                 docs[f.relative_to(target).as_posix()] = f.read_text(
                     encoding="utf-8", errors="replace")
             except OSError:
                 pass
     if args.dry_run:
-        docs.update({r: c for r, c in rendered.items() if r.endswith(".md")})
+        docs.update({r: c for r, c in rendered.items() if Path(r).suffix in DOC_SUFFIXES})
 
     pending = sorted(r for r, t in docs.items() if has_mark(t, PENDING_MARK))
     to_verify = sorted(r for r, t in docs.items() if has_mark(t, VERIFY_MARK))

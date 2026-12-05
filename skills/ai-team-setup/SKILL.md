@@ -1,26 +1,41 @@
 ---
 name: ai-team-setup
-description: Crea o completa, de forma idempotente, la carpeta documental .ai-team/ en la raíz del repositorio para coordinar un equipo de agentes (Hermes Agent como Coordinator, Claude Code como Planner y QA, OpenCode + MiniMax como Developer y otros que se incorporen) - README, WORKFLOW con estados CREATED a COMPLETED, ROLES, ARCHITECTURE, RULES, tareas, planes, mensajes, reportes por rol, decisiones y contexto del proyecto obtenido de su configuración real. Úsala cuando pidan preparar, inicializar, completar o reparar .ai-team/ o el espacio de colaboración entre agentes. Solo crea lo que falta; nunca sobrescribe, nunca elimina y nunca toca código. No instala ni orquesta agentes.
+description: Instala el estándar multiagente de la Fábrica de Software en un repositorio - crea o completa, de forma idempotente, la carpeta .ai-team/ con la que Hermes (Coordinator) reparte el trabajo a agentes ejecutados en Herdr (hc) - Claude Code, OpenCode, Gemini u otros - con una tarea por agente y un agente por tarea. Genera WORKFLOW (CREATED a COMPLETED y despacho con hc), RULES, ROLES, registro del equipo team.yaml (roles y capacidades que define el dev; detecta las sesiones existentes con hc ls), protocolo y plantillas de Herdr, memoria compartida, integración con las skills spec-driven-dev y memoria, tareas, planes, reportes, decisiones y contexto del proyecto. Úsala cuando pidan preparar, inicializar, completar o reparar .ai-team/, validar el entorno Herdr/Hermes, o definir o actualizar los agentes del equipo. Solo crea lo que falta; nunca sobrescribe sin un sí explícito, nunca elimina y nunca toca código. No instala herramientas, no lanza agentes ni despacha tareas.
 argument-hint: "[ruta-raíz-del-proyecto]"
-allowed-tools: Bash(python3 *scaffold.py*) Bash(python *scaffold.py*) Bash(py *scaffold.py*) PowerShell(python3 *scaffold.py*) PowerShell(python *scaffold.py*) PowerShell(py *scaffold.py*)
+allowed-tools: Bash(python3 *scaffold.py*) Bash(python *scaffold.py*) Bash(py *scaffold.py*) PowerShell(python3 *scaffold.py*) PowerShell(python *scaffold.py*) PowerShell(py *scaffold.py*) Bash(python3 *detect_agents.py*) Bash(python *detect_agents.py*) Bash(py *detect_agents.py*) PowerShell(python3 *detect_agents.py*) PowerShell(python *detect_agents.py*) PowerShell(py *detect_agents.py*) Bash(hc ls) PowerShell(hc ls) Bash(python3 *check_env.py*) Bash(python *check_env.py*) Bash(py *check_env.py*) PowerShell(python3 *check_env.py*) PowerShell(python *check_env.py*) PowerShell(py *check_env.py*) Bash(hc ls --json) PowerShell(hc ls --json) Bash(hc --version) PowerShell(hc --version) Bash(hc templates) PowerShell(hc templates) Bash(hermes --version) PowerShell(hermes --version)
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # ai-team-setup — Espacio documental `.ai-team/`
 
 Crea o completa `.ai-team/` en la raíz del proyecto a partir de las plantillas de `templates/ai-team/`. El script `scripts/scaffold.py` hace la parte mecánica y garantiza la seguridad: solo crea archivos inexistentes (apertura exclusiva), no borra, no escribe fuera de `.ai-team/`.
 
+Es el **estándar multiagente de la Fábrica de Software**:
+- **Herdr** (`hc`) ejecuta a cada agente en su terminal, con el CLI y el modelo que fija su plantilla de Herdr.
+- **Hermes**, como Coordinator, reparte el trabajo con `hc` siguiendo `.ai-team/WORKFLOW.md` («Asignación y despacho»): una tarea por agente, un agente por tarea.
+- **`.ai-team/`** es el canal y la memoria compartida: equipo (`team.yaml`, que define el dev), tareas, specs y planes, reportes, decisiones, memoria (`memory/`) y contexto.
+- Todos los agentes usan **`spec-driven-dev`** para especificar y obtener la lista de tareas, y **`memoria`** solo para su memoria personal.
+
+Se asume que Herdr, Hermes, los CLI de agentes con sus modelos y esas dos skills ya están instalados; la skill lo comprueba, pero no instala nada.
+
 ## Garantías (no negociables)
 
 - **Nunca sobrescribir** un archivo existente de `.ai-team/` sin autorización explícita del usuario en este turno.
-- **Nunca eliminar** archivos ni directorios.
+- **Nunca eliminar** archivos ni directorios (tampoco entradas de `team.yaml`: un agente se retira con `estado: NO_DISPONIBLE`).
 - **Nunca modificar** código fuente ni ningún archivo fuera de `.ai-team/`.
 - **Idempotente:** repetir la skill no duplica ni destruye contenido.
-- Fuera de alcance: instalar Hermes, Herdr, Claude Code u OpenCode; crear agentes o sesiones; orquestar; enviar mensajes; configurar modelos o MCP; tocar configuración global; implementar funcionalidades. Si te lo piden aquí, dilo y no lo hagas.
+- **Nunca inventar** roles ni capacidades de un agente: los define el dev.
+- Fuera de alcance: instalar Hermes, Herdr, CLI de agentes o skills; lanzar, cerrar o mandar mensajes a terminales (de Herdr solo se usan `hc ls --json`, `hc --version` y `hc templates`, en lectura); despachar tareas (lo hace Hermes); configurar modelos o MCP; escribir en `~/.config/herdr-core` u otra configuración global (las plantillas de Herdr se generan como ejemplo dentro de `.ai-team/herdr/templates/`); modificar las skills `memoria` o `spec-driven-dev`; implementar funcionalidades. Si te lo piden aquí, dilo y no lo hagas.
 
 ## Procedimiento
+
+0. **Comprueba el entorno** (solo lectura):
+   ```
+   python3 "${CLAUDE_SKILL_DIR}/scripts/check_env.py" --root "<raíz>"
+   ```
+   Informa de versiones de `hc`, `hermes` y los CLI de agentes, si el core de Herdr responde, cuántas plantillas de Herdr hay y en qué herramientas son visibles `spec-driven-dev` y `memoria`. Código 4 = falta Herdr o Hermes: avísalo y continúa solo si el usuario quiere crear la estructura igualmente. Un «no» en una herramienta es POR VERIFICAR (puede leer skills de otra carpeta). No instales ni configures nada.
 
 1. **Ejecuta el script** (prueba `python3`, luego `python`, luego `py -3`):
    ```
@@ -34,22 +49,44 @@ Crea o completa `.ai-team/` en la raíz del proyecto a partir de las plantillas 
    - **Código 3 (conflictos):** algo existe con otro tipo (p. ej. `.ai-team` es un archivo) o es un enlace simbólico. Informa y no lo resuelvas por tu cuenta.
    - Si la raíz detectada difiere del directorio de trabajo (monorepo), menciónalo en el resumen.
 
-2. **Completa `context/`** solo en los archivos que aparecen en `CREADOS` en esta ejecución (aún son plantilla). Sigue [references/context-inspection.md](references/context-inspection.md): lee la configuración y documentación reales del proyecto en solo lectura y sustituye `PENDIENTE DE DEFINIR` únicamente por datos verificados, citando la fuente. Para editar usa `Edit` sobre esos archivos recién creados; nunca `Write` sobre un archivo existente.
+2. **Define el equipo** (`team.yaml`). Sigue [references/team-setup.md](references/team-setup.md).
+   - Detecta las sesiones del proyecto (solo lectura):
+     ```
+     python3 "${CLAUDE_SKILL_DIR}/scripts/detect_agents.py" --root "<raíz>"
+     ```
+   - **Si `team.yaml` está en `CREADOS`:**
+     - Con agentes detectados: muéstralos (dirección, herramienta, estado) y pregunta al dev, por cada uno, alias, modelo, roles, capacidades, restricciones y `plantilla_hc` (la plantilla de Herdr con la que Hermes lo lanzará; propone las de `.ai-team/herdr/templates/`). Puedes *sugerir* roles por herramienta (hermes → coordinator, claude-code → planner/qa, opencode → developer), marcados como sugerencia; nunca los registres sin su confirmación.
+     - Sin agentes o sin `hc` (`hc_disponible: false`): pide al dev la lista de agentes del proyecto. La skill no crea sesiones; si faltan, el dev las abre en Herdr y puede volver a ejecutar la skill para anotar las sesiones.
+     - Valida antes de escribir: alias únicos y válidos como nombre de Herdr (`a-z 0-9 - _`, máx. 32); exactamente un `coordinator`; cada rol del flujo (planner, developer, qa) con al menos un agente; un agente de QA distinto de cada Developer (regla 14); y, con el resultado del paso 0, que la herramienta de cada agente vea `spec-driven-dev` y `memoria` (si no, avisa). Si algo falla, díselo al dev y deja que decida.
+     - Escribe con `Edit` las entradas en el `team.yaml` recién creado (sustituye `agentes: []` y quita la línea `PENDIENTE DE DEFINIR` cuando el equipo quede definido). Si `decisions/decisions.md` también es nuevo, añade `DEC-0002 · Composición del equipo` con los alias y roles.
+   - **Si `team.yaml` ya existía:** no lo edites. Compara con la detección e informa de las diferencias: sesiones sin registrar, agentes cuya `sesion_herdr` cambió y agentes registrados cuya sesión no aparece. Ofrece actualizarlo y hazlo solo con un sí explícito.
+
+3. **Completa `context/`** solo en los archivos que aparecen en `CREADOS` en esta ejecución (aún son plantilla). Sigue [references/context-inspection.md](references/context-inspection.md): lee la configuración y documentación reales del proyecto en solo lectura y sustituye `PENDIENTE DE DEFINIR` únicamente por datos verificados, citando la fuente. Para editar usa `Edit` sobre esos archivos recién creados; nunca `Write` sobre un archivo existente.
    - Si un archivo de `context/` **ya existía**, no lo edites. Si aún tiene pendientes, ofrece actualizarlo y hazlo solo con un sí explícito.
 
-3. **Resume al usuario**, en español:
+4. **Resume al usuario**, en español:
    - Raíz usada y cómo se detectó.
    - **Creado:** archivos nuevos.
    - **Ya existía:** archivos no tocados.
+   - **Entorno:** resultado del paso 0 (qué falta o está POR VERIFICAR).
+   - **Equipo:** agentes registrados (alias · herramienta · plantilla · roles), o por qué quedó pendiente.
+   - **Siguiente paso para el dev:** copiar y ajustar las plantillas de `.ai-team/herdr/templates/` en `~/.config/herdr-core/templates/` (Windows: `%APPDATA%\herdr-core\templates\`), y arrancar Hermes en la raíz del proyecto dentro de Herdr (`hc run --keep --name coordinator-hermes hermes`, con el alias que tenga en `team.yaml`) indicándole que actúe como Coordinator según `.ai-team/`.
    - **Pendiente:** archivos con `PENDIENTE DE DEFINIR` (qué falta y quién debería definirlo; lista `pending` del JSON), capacidades `POR VERIFICAR` (lista `to_verify`, normalmente `ARCHITECTURE.md`) y conflictos, si los hubo.
    - Recuérdale que `.ai-team/` no se ha confirmado en git (no hagas commit).
 
+## Añadir, cambiar o retirar un agente
+
+Cuando lo pidan sobre un `.ai-team/` que ya existe: la petición explícita del dev es la autorización para editar `team.yaml`, solo en lo pedido. Ejecuta `detect_agents.py` si hace falta la sesión, pregunta lo que falte (roles, capacidades), aplica las validaciones del paso 2, edita la entrada (retirar = `estado: NO_DISPONIBLE`, nunca borrar) y registra la decisión en `decisions/decisions.md`. Sigue `TEAM.md` de ese proyecto.
+
 ## Si no hay Python
 
-Reproduce el script a mano: recorre `${CLAUDE_SKILL_DIR}/templates/ai-team/`, y para cada archivo comprueba primero si existe en `<raíz>/.ai-team/` (Glob o `Test-Path`). Crea con `Write` **solo** los inexistentes, sustituyendo `{{PROJECT_NAME}}` (nombre en `package.json`/`pyproject.toml` o el del directorio) y `{{FECHA}}` (AAAA-MM-DD). Después sigue en el paso 2.
+Reproduce el script a mano: recorre `${CLAUDE_SKILL_DIR}/templates/ai-team/`, y para cada archivo comprueba primero si existe en `<raíz>/.ai-team/` (Glob o `Test-Path`). Crea con `Write` **solo** los inexistentes, sustituyendo `{{PROJECT_NAME}}` (nombre en `package.json`/`pyproject.toml` o el del directorio) y `{{FECHA}}` (AAAA-MM-DD). Para detectar agentes, ejecuta `hc ls --json` e interpreta sus campos como explica `references/team-setup.md`. Después sigue en el paso 2.
 
 ## Archivos de la skill
 
-- `templates/ai-team/` — plantillas de toda la estructura (fuente única; edítalas aquí para cambiar lo que se genera).
+- `templates/ai-team/` — plantillas de toda la estructura, `team.yaml` incluido (fuente única; edítalas aquí para cambiar lo que se genera).
 - `scripts/scaffold.py` — creación segura e idempotente y resumen (texto + línea `JSON:`).
+- `scripts/detect_agents.py` — lee `hc ls --json` y devuelve las sesiones de agentes del proyecto (texto + línea `JSON:`).
+- `scripts/check_env.py` — comprueba Herdr, Hermes, CLI de agentes, plantillas de Herdr y skills exigidas (texto + línea `JSON:`).
+- `references/team-setup.md` — cómo definir el equipo con el dev y validar `team.yaml`.
 - `references/context-inspection.md` — qué inspeccionar y cómo redactar `context/`.
