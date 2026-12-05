@@ -5,7 +5,7 @@ argument-hint: "[ruta-raíz-del-proyecto]"
 allowed-tools: Bash(python3 *scaffold.py*) Bash(python *scaffold.py*) Bash(py *scaffold.py*) PowerShell(python3 *scaffold.py*) PowerShell(python *scaffold.py*) PowerShell(py *scaffold.py*) Bash(python3 *detect_agents.py*) Bash(python *detect_agents.py*) Bash(py *detect_agents.py*) PowerShell(python3 *detect_agents.py*) PowerShell(python *detect_agents.py*) PowerShell(py *detect_agents.py*) Bash(hc ls) PowerShell(hc ls) Bash(python3 *check_env.py*) Bash(python *check_env.py*) Bash(py *check_env.py*) PowerShell(python3 *check_env.py*) PowerShell(python *check_env.py*) PowerShell(py *check_env.py*) Bash(hc ls --json) PowerShell(hc ls --json) Bash(hc --version) PowerShell(hc --version) Bash(hc templates) PowerShell(hc templates) Bash(hermes --version) PowerShell(hermes --version)
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # ai-team-setup — Espacio documental `.ai-team/`
@@ -18,7 +18,7 @@ Es el **estándar multiagente de la Fábrica de Software**:
 - **`.ai-team/`** es el canal y la memoria compartida: equipo (`team.yaml`, que define el dev), tareas, specs y planes, reportes, decisiones, memoria (`memory/`) y contexto.
 - Todos los agentes usan **`spec-driven-dev`** para especificar y obtener la lista de tareas, y **`memoria`** solo para su memoria personal.
 
-Se asume que Herdr, Hermes, los CLI de agentes con sus modelos y esas dos skills ya están instalados; la skill lo comprueba, pero no instala nada.
+Requisitos: Herdr, Hermes, al menos un CLI de agente con su modelo y esas dos skills. La skill **no instala nada**: los comprueba en el paso 0 y, si falta algo (p. ej. un compañero que empieza de cero), le dice al dev qué falta y cómo instalarlo, con la guía [references/requirements.md](references/requirements.md).
 
 ## Garantías (no negociables)
 
@@ -35,7 +35,12 @@ Se asume que Herdr, Hermes, los CLI de agentes con sus modelos y esas dos skills
    ```
    python3 "${CLAUDE_SKILL_DIR}/scripts/check_env.py" --root "<raíz>"
    ```
-   Informa de versiones de `hc`, `hermes` y los CLI de agentes, si el core de Herdr responde, cuántas plantillas de Herdr hay y en qué herramientas son visibles `spec-driven-dev` y `memoria`. Código 4 = falta Herdr o Hermes: avísalo y continúa solo si el usuario quiere crear la estructura igualmente. Un «no» en una herramienta es POR VERIFICAR (puede leer skills de otra carpeta). No instales ni configures nada.
+   Informa de git, node, `hc`, `hermes` y los CLI de agentes (con versión), si el core de Herdr responde, las plantillas de Herdr, en qué herramientas son visibles `spec-driven-dev` y `memoria`, y si hay MCP de memoria. Termina con **«QUÉ FALTA Y CÓMO RESOLVERLO»**: cada pendiente con su comando o enlace (lista `pendientes` del JSON).
+   - **Si no se puede ejecutar** (no hay Python): haz la «Revisión manual» de [references/requirements.md](references/requirements.md) y añade Python a los pendientes.
+   - **Código 4** (falta algo obligatorio: Herdr, Hermes, un CLI de agente, el core de Herdr o una skill exigida): muestra al dev la lista de pendientes en el orden de [references/requirements.md](references/requirements.md), con sus comandos, y explica que tiene que instalarlos él (o pedirte que ejecutes uno concreto). Pregunta si quiere crear `.ai-team/` igualmente ahora (la estructura sirve sin las herramientas) o volver a ejecutar la skill después de instalar. No sigas sin esa respuesta.
+   - Lo `recomendado` (MCP de memoria, plantillas de Herdr) se informa en el resumen final; no bloquea.
+   - Un «no» en una sola herramienta es POR VERIFICAR (puede leer skills de otra carpeta).
+   - No instales, no configures y no ejecutes comandos de instalación por tu cuenta: solo si el dev te pide ejecutar uno en concreto.
 
 1. **Ejecuta el script** (prueba `python3`, luego `python`, luego `py -3`):
    ```
@@ -80,7 +85,9 @@ Cuando lo pidan sobre un `.ai-team/` que ya existe: la petición explícita del 
 
 ## Si no hay Python
 
-Reproduce el script a mano: recorre `${CLAUDE_SKILL_DIR}/templates/ai-team/`, y para cada archivo comprueba primero si existe en `<raíz>/.ai-team/` (Glob o `Test-Path`). Crea con `Write` **solo** los inexistentes, sustituyendo `{{PROJECT_NAME}}` (nombre en `package.json`/`pyproject.toml` o el del directorio) y `{{FECHA}}` (AAAA-MM-DD). Para detectar agentes, ejecuta `hc ls --json` e interpreta sus campos como explica `references/team-setup.md`. Después sigue en el paso 2.
+Paso 0: haz la «Revisión manual» de `references/requirements.md` y, junto con los pendientes, sugiere instalar Python 3.8+ (https://www.python.org/downloads/).
+
+Paso 1: reproduce el script a mano: recorre `${CLAUDE_SKILL_DIR}/templates/ai-team/`, y para cada archivo comprueba primero si existe en `<raíz>/.ai-team/` (Glob o `Test-Path`). Crea con `Write` **solo** los inexistentes, sustituyendo `{{PROJECT_NAME}}` (nombre en `package.json`/`pyproject.toml` o el del directorio) y `{{FECHA}}` (AAAA-MM-DD). Para detectar agentes, ejecuta `hc ls --json` e interpreta sus campos como explica `references/team-setup.md`. Después sigue en el paso 2.
 
 ## Archivos de la skill
 
@@ -89,4 +96,5 @@ Reproduce el script a mano: recorre `${CLAUDE_SKILL_DIR}/templates/ai-team/`, y 
 - `scripts/detect_agents.py` — lee `hc ls --json` y devuelve las sesiones de agentes del proyecto (texto + línea `JSON:`).
 - `scripts/check_env.py` — comprueba Herdr, Hermes, CLI de agentes, plantillas de Herdr y skills exigidas (texto + línea `JSON:`).
 - `references/team-setup.md` — cómo definir el equipo con el dev y validar `team.yaml`.
+- `references/requirements.md` — requisitos, cómo instalar cada uno (Windows y macOS/Linux) y revisión manual sin Python.
 - `references/context-inspection.md` — qué inspeccionar y cómo redactar `context/`.
