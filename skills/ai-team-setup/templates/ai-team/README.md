@@ -19,7 +19,7 @@ No contiene código de la aplicación ni configuración ejecutable. Es documenta
 
 ## Cómo se usa
 
-1. Toda solicitud se convierte en una tarea con ID único en [tasks/backlog.md](tasks/backlog.md), usando [tasks/templates/task-template.md](tasks/templates/task-template.md).
+1. Toda solicitud se convierte en una tarea con ID único: una ficha en `tasks/items/<TASK-ID>.md` (a partir de [tasks/templates/task-template.md](tasks/templates/task-template.md)) y su fila en [tasks/backlog.md](tasks/backlog.md).
 2. La tarea recorre los estados definidos en [WORKFLOW.md](WORKFLOW.md).
 3. El trabajo en curso se refleja en [tasks/current.md](tasks/current.md); al cerrarse pasa a [tasks/completed.md](tasks/completed.md).
 4. Cada agente deja su plan en `plans/` y su reporte en `reports/<rol>/`.
@@ -35,7 +35,7 @@ No contiene código de la aplicación ni configuración ejecutable. Es documenta
 | `ROLES.md` | Responsabilidades y límites de cada rol. |
 | `ARCHITECTURE.md` | Cómo se organizan y comunican los agentes. |
 | `RULES.md` | Reglas obligatorias para todos los agentes. |
-| `tasks/` | Backlog, tareas en curso, completadas y plantilla de tarea. |
+| `tasks/` | Backlog, tareas en curso, completadas, fichas de tarea (`items/`) y plantilla de tarea. |
 | `plans/` | Planes técnicos por tarea (los escribe el Planner). |
 | `messages/` | Registro de comunicaciones relevantes entre agentes. |
 | `reports/` | Reportes por rol: `planner/`, `developer/`, `qa/`. |

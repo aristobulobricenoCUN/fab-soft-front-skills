@@ -5,7 +5,12 @@
 | **ID** | TASK-0000 |
 | **Título** | |
 | **Estado** | CREATED |
+| **Prioridad** | Alta / Media / Baja |
+| **Rol actual** | Coordinator / Planner / Developer / QA |
 | **Agente asignado** | |
+| **Plan** | `plans/<TASK-ID>-plan.md` (cuando exista) |
+| **Aprobado por** | (al pasar a APPROVED) |
+| **Fecha de aprobación** | |
 | **Dependencias** | Ninguna / TASK-XXXX |
 
 ## Objetivo

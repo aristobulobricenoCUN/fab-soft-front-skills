@@ -1,20 +1,25 @@
 # Flujo de trabajo
 
-Toda tarea recorre este ciclo de estados. El estado vigente se registra en la propia tarea y en `tasks/current.md`.
+Toda tarea recorre este ciclo de estados. El estado vigente se registra en la ficha de la tarea (`tasks/items/<TASK-ID>.md`) y en la tabla que corresponda (`tasks/backlog.md`, `tasks/current.md` o `tasks/completed.md`).
 
 ```
 CREATED → PLANNING → PLANNED → APPROVED → IMPLEMENTING → REVIEW → COMPLETED
-                         ↑                      ↑            │
-                         │                      └─ REWORK ←──┤
-                         └──── (plan rechazado) ─────────────┘ (si el defecto es de diseño)
+             ▲  ▲        │                                 │  ▲
+             │  └────────┘ (A) plan rechazado              ▼  │
+             │                                            REWORK
+             └──────────── (B) defecto de diseño ────────────┘
 ```
+
+- **(A)** En PLANNED, si el Coordinator (o el usuario) rechaza el plan, la tarea vuelve a PLANNING con observaciones.
+- REVIEW con defectos → REWORK; tras corregir, REWORK → REVIEW.
+- **(B)** Si en REWORK se ve que el defecto es del plan, la tarea vuelve a PLANNING y necesita una nueva aprobación.
 
 ## Fases
 
 ### CREATED
 - **Agente:** Coordinator (Hermes).
 - **Entradas:** solicitud del usuario o de otro agente.
-- **Salidas:** tarea con ID único en `tasks/backlog.md` (plantilla `tasks/templates/task-template.md`), con objetivo, contexto y prioridad.
+- **Salidas:** ficha `tasks/items/<TASK-ID>.md` (plantilla `tasks/templates/task-template.md`) con ID único, objetivo, contexto y prioridad, y su fila en `tasks/backlog.md`.
 - **Para avanzar:** la tarea tiene ID, objetivo claro y agente Planner asignado.
 
 ### PLANNING
@@ -32,7 +37,7 @@ CREATED → PLANNING → PLANNED → APPROVED → IMPLEMENTING → REVIEW → CO
 ### APPROVED
 - **Agente:** Coordinator.
 - **Entradas:** plan revisado.
-- **Salidas:** aprobación registrada en la tarea (quién, cuándo) y Developer asignado. Si el plan implica una decisión relevante, se registra en `decisions/decisions.md`.
+- **Salidas:** aprobación registrada en la ficha de la tarea (campos «Aprobado por» y «Fecha de aprobación») y Developer asignado. Si el plan implica una decisión relevante, se registra en `decisions/decisions.md`.
 - **Para avanzar:** aprobación explícita y Developer asignado. **Sin aprobación no se implementa.**
 
 ### IMPLEMENTING
@@ -61,6 +66,6 @@ CREATED → PLANNING → PLANNED → APPROVED → IMPLEMENTING → REVIEW → CO
 
 ## Reglas de transición
 
-- Solo el Coordinator cambia el estado de una tarea, salvo PLANNING→PLANNED (Planner) e IMPLEMENTING→REVIEW (Developer), que se notifican al Coordinator.
+- Solo el Coordinator cambia el estado de una tarea, salvo PLANNING→PLANNED (Planner), IMPLEMENTING→REVIEW y REWORK→REVIEW (Developer), que se notifican al Coordinator.
 - Cada transición queda registrada en la tarea con fecha y agente.
 - Una tarea bloqueada mantiene su estado y anota el bloqueo; no se inventan estados nuevos sin registrar la decisión.

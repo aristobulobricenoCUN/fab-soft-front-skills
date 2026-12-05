@@ -25,7 +25,7 @@ Cada agente actúa solo dentro de su rol. Un mismo agente puede cubrir más de u
 - Diseña la solución y la deja en `plans/<TASK-ID>-plan.md`.
 - Define criterios de aceptación verificables y las pruebas requeridas.
 
-**No hace:** implementar sin autorización explícita del Coordinator.
+**No hace:** implementar. La implementación corresponde al Developer y solo empieza con el plan aprobado (ver `RULES.md`).
 
 ## Developer
 

@@ -10,7 +10,8 @@ Garantías:
 Uso:
   python scaffold.py [--root RUTA] [--dry-run]
 
-Códigos de salida: 0 = correcto, 2 = raíz no fiable (pasa --root), 3 = conflictos.
+Códigos de salida: 0 = correcto, 1 = faltan las plantillas de la skill,
+2 = raíz no fiable (pasa --root), 3 = conflictos (incluye enlaces simbólicos).
 Solo usa la biblioteca estándar (Python >= 3.8; tomllib opcional).
 """
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import json
+import os
 import re
 import subprocess
 import sys
@@ -26,6 +28,7 @@ from pathlib import Path
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates" / "ai-team"
 TARGET_DIR = ".ai-team"
 PENDING_MARK = "PENDIENTE DE DEFINIR"
+VERIFY_MARK = "POR VERIFICAR"
 
 # Archivos cuya presencia indica la raíz de un proyecto.
 ROOT_MARKERS = [
@@ -99,6 +102,22 @@ def project_name(root: Path) -> str:
     return root.name
 
 
+def redirected(p: Path, root: Path) -> bool:
+    """True si `p` (bajo `root`, ya resuelta) es un enlace simbólico o junction,
+    es decir, si escribir en ella llevaría a otra ubicación."""
+    if p.is_symlink():
+        return True
+    if not p.exists():
+        return False
+    expected = root / p.relative_to(root)
+    return os.path.normcase(str(p.resolve())) != os.path.normcase(str(expected))
+
+
+def has_mark(text: str, mark: str) -> bool:
+    """True si `mark` aparece sin comillas invertidas (las citadas explican la convención)."""
+    return re.search(r"(?<!`)" + re.escape(mark) + r"(?!`)", text) is not None
+
+
 def render(text: str, values: dict[str, str]) -> str:
     for key, val in values.items():
         text = text.replace("{{" + key + "}}", val)
@@ -126,6 +145,11 @@ def main() -> int:
         if not root.is_dir():
             print(f"ERROR: --root no es un directorio: {root}", file=sys.stderr)
             return 2
+        problem = unsafe_root(root)
+        if problem:
+            print(f"RAÍZ NO FIABLE: {root} ({problem}). Indica la carpeta del proyecto "
+                  f"con --root <ruta>.", file=sys.stderr)
+            return 2
     else:
         root, method = detect_root(Path.cwd().resolve())
         problem = unsafe_root(root)
@@ -142,25 +166,37 @@ def main() -> int:
     }
 
     created, existing, conflicts = [], [], []
-    if target.exists() and not target.is_dir():
+    rendered: dict[str, str] = {}  # rel -> contenido de las plantillas a crear
+    target_redirected = redirected(target, root)
+    if target_redirected:
+        conflicts.append(f"{TARGET_DIR} es un enlace simbólico o junction "
+                         f"(se escribiría fuera del proyecto)")
+    elif target.exists() and not target.is_dir():
         conflicts.append(f"{TARGET_DIR} existe pero no es un directorio")
     else:
         for src in sorted(p for p in TEMPLATES.rglob("*") if p.is_file()):
             rel = src.relative_to(TEMPLATES).as_posix()
             dest = target / rel
+            # Rutas intermedias dentro de .ai-team/ (sin incluir .ai-team ni dest).
+            inside = [p for p in dest.parents if target in p.parents]
+            linked = next((p for p in [dest, *inside] if redirected(p, root)), None)
+            if linked is not None:
+                conflicts.append(f"{rel}: {linked.relative_to(root).as_posix()} es un "
+                                 f"enlace simbólico o junction")
+                continue
             if dest.is_file():
                 existing.append(rel)
                 continue
             if dest.exists():
                 conflicts.append(f"{rel} existe pero no es un archivo")
                 continue
-            inside = [p for p in dest.parents if p == target or target in p.parents]
             blocked = next((p for p in inside if p.exists() and not p.is_dir()), None)
             if blocked is not None:
                 conflicts.append(f"{rel}: {blocked.relative_to(root).as_posix()} es un archivo")
                 continue
+            content = render(src.read_text(encoding="utf-8"), values)
+            rendered[rel] = content
             if not args.dry_run:
-                content = render(src.read_text(encoding="utf-8"), values)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 try:
                     with open(dest, "x", encoding="utf-8", newline="\n") as fh:
@@ -170,16 +206,21 @@ def main() -> int:
                     continue
             created.append(rel)
 
-    pending = []
-    if target.is_dir():
-        for f in sorted(target.rglob("*.md")):
+    # Contenido final de cada .md de .ai-team/: lo que ya existe en disco y, en
+    # simulación, lo que se crearía (para anticipar los pendientes).
+    docs: dict[str, str] = {}
+    if target.is_dir() and not target_redirected:
+        for f in target.rglob("*.md"):
             try:
-                # Ignora menciones citadas (`PENDIENTE DE DEFINIR`), que explican la convención.
-                text = f.read_text(encoding="utf-8", errors="replace")
-                if re.search(r"(?<!`)" + PENDING_MARK + r"(?!`)", text):
-                    pending.append(f.relative_to(target).as_posix())
+                docs[f.relative_to(target).as_posix()] = f.read_text(
+                    encoding="utf-8", errors="replace")
             except OSError:
                 pass
+    if args.dry_run:
+        docs.update({r: c for r, c in rendered.items() if r.endswith(".md")})
+
+    pending = sorted(r for r, t in docs.items() if has_mark(t, PENDING_MARK))
+    to_verify = sorted(r for r, t in docs.items() if has_mark(t, VERIFY_MARK))
 
     sources = [s for s in CONTEXT_SOURCES if (root / s).exists()]
 
@@ -196,12 +237,14 @@ def main() -> int:
         print("\n".join(f"  ! {c}" for c in conflicts))
     print(f"\nCON '{PENDING_MARK}' ({len(pending)}):")
     print("\n".join(f"  ? {r}" for r in pending) or "  (ninguno)")
+    print(f"\nCON '{VERIFY_MARK}' ({len(to_verify)}):")
+    print("\n".join(f"  ? {r}" for r in to_verify) or "  (ninguno)")
     print("\nFUENTES DE CONTEXTO EN LA RAÍZ:")
     print("\n".join(f"  - {s}" for s in sources) or "  (ninguna)")
     print("\nJSON: " + json.dumps({
         "root": str(root), "method": method, "dry_run": args.dry_run,
         "created": created, "existing": existing, "conflicts": conflicts,
-        "pending": pending, "context_sources": sources,
+        "pending": pending, "to_verify": to_verify, "context_sources": sources,
     }, ensure_ascii=False))
     return 3 if conflicts else 0
 

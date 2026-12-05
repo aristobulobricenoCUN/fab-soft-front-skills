@@ -5,7 +5,7 @@ argument-hint: "[ruta-raíz-del-proyecto]"
 allowed-tools: Bash(python3 *scaffold.py*) Bash(python *scaffold.py*) Bash(py *scaffold.py*) PowerShell(python3 *scaffold.py*) PowerShell(python *scaffold.py*) PowerShell(py *scaffold.py*)
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # ai-team-setup — Espacio documental `.ai-team/`
@@ -26,10 +26,12 @@ Crea o completa `.ai-team/` en la raíz del proyecto a partir de las plantillas 
    ```
    python3 "${CLAUDE_SKILL_DIR}/scripts/scaffold.py"
    ```
-   Si el usuario pasó una ruta (`$ARGUMENTS`), añade `--root "<ruta>"`. Usa `--dry-run` si solo quiere ver qué se haría.
+   Si el usuario pasó una ruta (`$ARGUMENTS`), añade `--root "<ruta>"`. Usa `--dry-run` si solo quiere ver qué se haría (también anticipa los pendientes de lo que se crearía).
+   - `${CLAUDE_SKILL_DIR}` es la carpeta de este SKILL.md. Si en el comando llega sin sustituir (en PowerShell se leería como una variable vacía), escribe la ruta absoluta de esta skill en su lugar.
    - El script detecta la raíz: `git rev-parse --show-toplevel`; si no hay git, el primer ancestro con archivos de proyecto (`package.json`, `pyproject.toml`, `go.mod`…).
-   - **Código 2 (raíz no fiable):** no adivines. Pregunta al usuario la raíz y repite con `--root`.
-   - **Código 3 (conflictos):** algo existe con otro tipo (p. ej. `.ai-team` es un archivo). Informa y no lo resuelvas por tu cuenta.
+   - **Código 1:** no se encuentran las plantillas de la skill. Informa; la instalación de la skill está incompleta.
+   - **Código 2 (raíz no fiable):** no hay raíz reconocible, o la raíz (detectada o pasada con `--root`) es el directorio personal o la raíz del disco. No adivines: pregunta al usuario la carpeta del proyecto y repite con `--root`.
+   - **Código 3 (conflictos):** algo existe con otro tipo (p. ej. `.ai-team` es un archivo) o es un enlace simbólico. Informa y no lo resuelvas por tu cuenta.
    - Si la raíz detectada difiere del directorio de trabajo (monorepo), menciónalo en el resumen.
 
 2. **Completa `context/`** solo en los archivos que aparecen en `CREADOS` en esta ejecución (aún son plantilla). Sigue [references/context-inspection.md](references/context-inspection.md): lee la configuración y documentación reales del proyecto en solo lectura y sustituye `PENDIENTE DE DEFINIR` únicamente por datos verificados, citando la fuente. Para editar usa `Edit` sobre esos archivos recién creados; nunca `Write` sobre un archivo existente.
@@ -39,7 +41,7 @@ Crea o completa `.ai-team/` en la raíz del proyecto a partir de las plantillas 
    - Raíz usada y cómo se detectó.
    - **Creado:** archivos nuevos.
    - **Ya existía:** archivos no tocados.
-   - **Pendiente:** archivos con `PENDIENTE DE DEFINIR` (qué falta y quién debería definirlo), capacidades `POR VERIFICAR` de `ARCHITECTURE.md` y conflictos, si los hubo.
+   - **Pendiente:** archivos con `PENDIENTE DE DEFINIR` (qué falta y quién debería definirlo; lista `pending` del JSON), capacidades `POR VERIFICAR` (lista `to_verify`, normalmente `ARCHITECTURE.md`) y conflictos, si los hubo.
    - Recuérdale que `.ai-team/` no se ha confirmado en git (no hagas commit).
 
 ## Si no hay Python
